@@ -118,8 +118,8 @@ window.GameAds=(function(){
 
 <div id="start">
   <h1>MINI <span>QPR</span></h1>
-  <p class="sub">Qadirpur Rawan, Multan — your own town, your own game! Drive down Khanewal Road, ride a rickshaw, visit Sabzi Mandi, steal cars, throw punches — and live the full town life with the morning milkman, school children, cows, dogs and birds. Hero Adil in a white suit, with full sound!</p>
-  <p class="hero">&#128526; Hero: Adil — white suit, black shades</p>
+  <p class="sub">Qadirpur Rawan, Multan — your own town, your own game! Drive down Khanewal Road, ride a rickshaw, visit Sabzi Mandi, steal cars, throw punches — and live the full town life with the morning milkman, school children, cows, dogs and birds. Hero Adil in a cream kurta and white shalwar, with full sound!</p>
+  <p class="hero">&#128526; Hero: Adil — cream kurta, white shalwar, black shades</p>
   <button id="playBtn">&#9654; PLAY</button>
   <a href="Mini_QPR.apk" download style="display:inline-block;margin-top:12px;background:rgba(0,0,0,.35);color:#7CFC9A;border:2px solid #7CFC9A;font-size:16px;font-weight:700;padding:10px 26px;border-radius:26px;text-decoration:none;">&#128241; Download Android App</a>
   <nav style="margin:18px auto 2px;max-width:700px;display:flex;flex-wrap:wrap;gap:9px;justify-content:center;" aria-label="Site pages">
@@ -224,9 +224,9 @@ window.GameAds=(function(){
 
 /* ---------- renderer / scene ---------- */
 const scene = new THREE.Scene();
-const SKY_DAY = new THREE.Color(0x87bfe8), SKY_NIGHT = new THREE.Color(0x0d1b2e), SKY_DUSK = new THREE.Color(0xf2a65e);
+const SKY_DAY = new THREE.Color(0x8ecfec), SKY_NIGHT = new THREE.Color(0x0d1b2e), SKY_DUSK = new THREE.Color(0xf2a65e);
 scene.background = new THREE.Color().copy(SKY_DAY);
-scene.fog = new THREE.Fog(0x87bfe8, 175, 620);
+scene.fog = new THREE.Fog(0x8ecfec, 175, 620);
 const camera = new THREE.PerspectiveCamera(62, innerWidth/innerHeight, 0.1, 2200);
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); // PERF: cap fill-rate cost on hi-dpi phones (auto-quality governor may lower it further)
@@ -235,7 +235,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.04;
+renderer.toneMappingExposure = 1.07;
 document.getElementById('game').appendChild(renderer.domElement);
 addEventListener('resize', ()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
@@ -258,7 +258,7 @@ const skyDome = new THREE.Mesh(
 );
 skyGroup.add(skyDome);
 const SKYTOP_DAY = new THREE.Color(0x2f6fd0), SKYTOP_NIGHT = new THREE.Color(0x040914), SKYTOP_DUSK = new THREE.Color(0x3a4a7d);
-const SKYBOT_DAY = new THREE.Color(0xcfe8f5), SKYBOT_NIGHT = new THREE.Color(0x101e33), SKYBOT_DUSK = new THREE.Color(0xf7a55c);
+const SKYBOT_DAY = new THREE.Color(0xd9f0f6), SKYBOT_NIGHT = new THREE.Color(0x101e33), SKYBOT_DUSK = new THREE.Color(0xf7a55c);
 const starGeo = new THREE.BufferGeometry();
 (function(){ const pts=[]; for(let i=0;i<520;i++){ const a=Math.random()*Math.PI*2, e=Math.acos(Math.random()*0.92); const r=845;
   pts.push(r*Math.sin(e)*Math.cos(a), r*Math.cos(e)+10, r*Math.sin(e)*Math.sin(a)); }
@@ -275,7 +275,7 @@ const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x4a7a44, 0.85); scene.add(hemi
 const sun = new THREE.DirectionalLight(0xfff1cf, 1.55);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024,1024); // PERF: 1024 shadow map is plenty at this camera distance and 4x cheaper than 2048
-sun.shadow.camera.left=-130; sun.shadow.camera.right=130; sun.shadow.camera.top=130; sun.shadow.camera.bottom=-130;
+sun.shadow.camera.left=-115; sun.shadow.camera.right=115; sun.shadow.camera.top=115; sun.shadow.camera.bottom=-115; // V8: tighter box = sharper shadows
 sun.shadow.camera.far=700; sun.shadow.bias=-0.0006;
 scene.add(sun); scene.add(sun.target);
 const moonLight = new THREE.DirectionalLight(0x8fb4ff, 0.0); moonLight.position.set(-80,160,-60); scene.add(moonLight);
@@ -966,6 +966,137 @@ billboard(-238,80,Math.PI/2,adAir) || billboard(-238,-40,Math.PI/2,adAir);
   }
 })();
 
+/* ================= V8 — Pakistani street dressing =================
+   Inspired by the Lahore open-world reel: a concrete FLYOVER over
+   Khanewal Road, a PSO-style petrol pump, URDU shop signboards, big
+   green dumpsters, and a second row of power poles with sagging wires
+   along the east-west main road. Static parts reuse the merged-mesh
+   bakers where possible; the flyover deck has NO collider, so the hero
+   and traffic pass freely underneath — only pillar feet and the ramp
+   bases collide. */
+const concMat = MAT(0x9aa0a3, 0.95), concDark = MAT(0x6f757a, 0.95);
+const asphaltMat = MAT(0x33373c, 0.97);
+function urduSignTex(text, bg, fg){
+  return makeTex(512,128,(g,w,h)=>{ g.fillStyle=bg; g.fillRect(0,0,w,h);
+    g.strokeStyle='rgba(255,255,255,0.85)'; g.lineWidth=5; g.strokeRect(7,7,w-14,h-14);
+    g.fillStyle=fg||'#fff'; g.font='bold 52px "Noto Nastaliq Urdu","Noto Naskh Arabic","Noto Sans Arabic",Arial';
+    g.textAlign='center'; g.textBaseline='middle'; g.fillText(text, w/2, h/2+12); });
+}
+
+/* ---- flyover: elevated concrete deck along Khanewal Road ---- */
+(function flyover(){
+  const g = new THREE.Group(); g.rotation.y = Math.PI/4; scene.add(g);
+  box(150,0.7,10.5, concMat, 0,7.6,0, g);                       // deck slab
+  box(150,0.1,8.4, asphaltMat, 0,8.0,0, g);                     // deck road surface
+  box(150,0.85,0.4, concMat, 0,8.4,5.05, g);                    // edge barriers
+  box(150,0.85,0.4, concMat, 0,8.4,-5.05, g);
+  box(150,0.5,0.5, concDark, 0,7.05,5.2, g);                    // outer beams
+  box(150,0.5,0.5, concDark, 0,7.05,-5.2, g);
+  const pillarPts = [];
+  for(const px of [-64,-40,-16,16,40,64]){
+    for(const pz of [-3.4,3.4]) pillarPts.push(cyl(0.55,0.68,7.25, concMat, px,3.62,pz, g, 10));
+    box(1.3,0.8,8.8, concMat, px,6.8,0, g);                     // crossbeam
+  }
+  for(const s of [1,-1]){                                       // ramps down to Khanewal Road
+    const rg = new THREE.Group(); rg.position.set(s*88.5,3.9,0); rg.rotation.z = -s*0.274; g.add(rg);
+    box(29,0.6,10.5, concMat, 0,0,0, rg);
+    box(29,0.1,8.4, asphaltMat, 0,0.36,0, rg);
+    box(29,0.7,0.35, concMat, 0,0.6,5.05, rg);
+    box(29,0.7,0.35, concMat, 0,0.6,-5.05, rg);
+  }
+  g.updateMatrixWorld(true);
+  const v = new THREE.Vector3();
+  for(const p of pillarPts){ p.getWorldPosition(v); addCollider(v.x, v.z, 0.9, 0.9, 7.2); }
+  addCollider(70.7,-70.7, 3.4,3.4, 1.6);                        // ramp bases (AABB approx of the 45° ramps)
+  addCollider(-70.7,70.7, 3.4,3.4, 1.6);
+})();
+
+/* ---- PSO-style petrol pump (green & white), west side of the main road ---- */
+(function petrolPump(){
+  const px=-15, pz=40; // empty plot in the house-free cell west of the main north-south road
+  const g = new THREE.Group(); g.position.set(px,0,pz); g.rotation.y=-Math.PI/2; scene.add(g); // front (-Z) faces the road (+X)
+  const green = MAT(0x0a7a3d,0.6), white = MAT(0xf4f6f4,0.55), dark = MAT(0x22252a,0.6);
+  box(14,0.18,13, MAT(0xb9bdc2,1), 0,0.09,0, g);                // forecourt slab
+  for(const cx of [-4.2,4.2]) for(const cz of [-3,3]) cyl(0.17,0.17,4.6, white, cx,2.3,cz, g, 8);
+  box(11.5,0.45,8.6, green, 0,4.85,0, g);                       // canopy slab (green)
+  box(11.7,0.22,8.8, white, 0,4.55,0, g);                       // canopy white band
+  const pso = new THREE.Mesh(new THREE.PlaneGeometry(6.4,1.15), new THREE.MeshBasicMaterial({map:signTex('QPR PETROL','#0a7a3d','#ffffff')}));
+  pso.position.set(0,4.82,-4.42); pso.rotation.y=Math.PI; g.add(pso);
+  for(const bx of [-2.6,0,2.6]){                                // pump units
+    box(0.75,1.35,0.55, white, bx,0.68,-0.6, g);
+    box(0.78,0.3,0.58, green, bx,1.42,-0.6, g);
+    box(0.4,0.42,0.04, dark, bx,0.92,-0.9, g);
+  }
+  box(4.6,2.9,3.2, white, 0,1.45,4.6, g);                       // kiosk
+  box(4.9,0.3,3.5, green, 0,3.05,4.6, g);
+  const priceTex = makeTex(256,256,(c,w,h)=>{ c.fillStyle='#10151c'; c.fillRect(0,0,w,h);
+    c.strokeStyle='#0a7a3d'; c.lineWidth=8; c.strokeRect(6,6,w-12,h-12);
+    c.fillStyle='#7ee787'; c.textAlign='center'; c.font='bold 40px Arial'; c.fillText('PETROL', w/2, 70);
+    c.font='bold 46px Arial'; c.fillText('283.50', w/2, 122);
+    c.fillStyle='#ffd23f'; c.font='bold 40px Arial'; c.fillText('DIESEL', w/2, 182);
+    c.font='bold 46px Arial'; c.fillText('296.40', w/2, 234); });
+  cyl(0.07,0.07,3.4, dark, 5.6,1.7,-3.4, g, 6);
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.9), new THREE.MeshBasicMaterial({map:priceTex, side:THREE.DoubleSide}));
+  board.position.set(5.6,3.1,-3.4); g.add(board);
+  addCollider(px,pz, 6.8,6.8, 4.4);
+})();
+
+/* ---- Urdu signboard shops along the main road ---- */
+function urduShop(x, z, theta, text, bg, wallHex){
+  if(hitsBuilding(x,z,0,4.6)) return false;
+  const g = new THREE.Group(); g.position.set(x,0,z); g.rotation.y=theta; scene.add(g);
+  box(5.4,3.1,3.6, MAT(wallHex,0.9), 0,1.55,0, g);
+  box(5.8,0.3,4.0, concDark, 0,3.25,0, g);
+  const sf = new THREE.Mesh(new THREE.BoxGeometry(5.0,2.2,0.24), pick(shopfrontMats));
+  sf.position.set(0,1.1,-1.85); sf.castShadow=true; sf.receiveShadow=true; g.add(sf);
+  box(5.9,1.25,0.18, MAT(0x22252a,0.7), 0,4.05,-1.8, g);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(5.7,1.42), new THREE.MeshBasicMaterial({map:urduSignTex(text,bg,'#ffffff')}));
+  sign.position.set(0,4.05,-1.92); sign.rotation.y=Math.PI; g.add(sign);
+  addCollider(x,z, 3.4,3.4, 3.4);
+  return true;
+}
+urduShop(-13.5, 16, faceAngle(1,0), 'چائے خانہ', '#8a1f1f', 0xcbb59a);
+urduShop(-13.5, 24, faceAngle(1,0), 'کریانہ سٹور', '#14532d', 0xb0825f);
+urduShop(13.5, -100, faceAngle(-1,0), 'موبائل شاپ', '#20508f', 0x9a5f43)
+  || urduShop(44, 13.5, faceAngle(0,-1), 'موبائل شاپ', '#20508f', 0x9a5f43);
+urduShop(-100, -13.5, faceAngle(0,1), 'ہوٹل', '#5b2a86', 0xddd5c4)
+  || urduShop(-44, 13.5, faceAngle(0,-1), 'ہوٹل', '#5b2a86', 0xddd5c4)
+  || urduShop(100, 13.5, faceAngle(0,-1), 'ہوٹل', '#5b2a86', 0xddd5c4);
+
+/* ---- second power-pole row: along the east-west main road (z=0) ---- */
+(function powerLinesEW(){
+  const pz=9.9, wireMat=new THREE.LineBasicMaterial({color:0x14161a});
+  const tops=[];
+  for(let x=-220; x<=220; x+=44){
+    if(hitsBuilding(x,pz,0,1.1)) continue;
+    vcCyl(0.15,0.2,8.6,7, 0x5b4632, _m4(x,4.3,pz));             // PERF: merged poles
+    vcBox(0.15,0.15,2.3, 0x5b4632, _m4(x,7.9,pz));
+    tops.push(x);
+  }
+  for(let i=0;i<tops.length-1;i++) for(const off of [-0.95,0.95]){
+    const curve=new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(tops[i],7.85,pz+off),
+      new THREE.Vector3((tops[i]+tops[i+1])/2,6.95,pz+off),
+      new THREE.Vector3(tops[i+1],7.85,pz+off));
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(18)), wireMat));
+  }
+})();
+
+/* ---- big green dumpsters along the streets ---- */
+(function dumpsters(){
+  let placed=0;
+  for(const [x,z,ry] of [[9.9,32,0],[-9.9,-46,0],[69.9,24,0],[-69.9,84,0],[32,-69.9,Math.PI/2],[-46,69.9,Math.PI/2],[129.9,-32,0],[-129.9,-69.9,0],[9.9,150,0],[-189.9,40,0]]){
+    if(placed>=6) break;
+    if(hitsBuilding(x,z,0,1.8)) continue;
+    const gm=_m4(x,0,z,ry);
+    vcBox(2.3,1.25,1.25, 0x1f6b3a, _mul(gm,_m4(0,0.68,0)));     // body
+    vcBox(2.42,0.14,1.37, 0x14532a, _mul(gm,_m4(0,1.37,0)));    // lid
+    vcBox(0.3,0.3,0.3, 0x22252a, _mul(gm,_m4(-0.8,0.15,0.45))); // wheels
+    vcBox(0.3,0.3,0.3, 0x22252a, _mul(gm,_m4(0.8,0.15,0.45)));
+    placed++;
+  }
+})();
+
 /* QPR: lamps + street-name boards along Khanewal Road, Taty Pur Rd, Sabzi Mandi Rd */
 for(let s=-200;s<=200;s+=50){ streetLamp(s*0.7071+7.4, -s*0.7071+7.4); streetLamp(s*0.7071-7.4, -s*0.7071-7.4); }
 const nbPoleGeo = new THREE.CylinderGeometry(0.06,0.08,2.6,6);
@@ -1041,22 +1172,20 @@ function makePerson(shirt=0x2f7fd0, pants=0x2b2f36, skin=0xe8b98a){
 /* =====================================================================
    HERO — Adil, the main banda. Stylised face: warm skin, neat black
    mustache + short trimmed beard, nose and ears, his signature glossy
-   black SUNGLASSES, and a black side-swept quiff. Outfit (V6): a WHITE
-   SUIT — blazer with lapels over a dark shirt, two buttons, a longer
-   jacket tail, white trousers, black belt and black formal shoes.
+   black SUNGLASSES, and a black side-swept quiff. Outfit (V8): a cream
+   KURTA — collar band, front placket, chest pocket, flared hem — over a
+   loose white SHALWAR with ankle cuffs and brown chappals: the classic
+   Pakistani street look from the Lahore open-world reel.
    ===================================================================== */
 function makeHero(){
   const g = new THREE.Group();
   const skin  = MAT(0xcf9a66, 0.65);                 // warm medium skin tone
-  const suit  = MAT(0xf7f7f4, 0.72);                 // white suit
-  const suitShade = MAT(0xdbdbd6, 0.78);             // lapels / cuff / trouser shading
-  const shirt = MAT(0x1e2026, 0.85);                 // dark inner shirt
-  const trousers = MAT(0xf1f1ee, 0.8);               // white suit trousers
+  const kurta = MAT(0xf2e9d5, 0.85);                 // cream kurta
+  const kurtaShade = MAT(0xdfd2b2, 0.85);            // collar / placket / cuff shading
+  const trousers = MAT(0xf6f4ec, 0.85);              // loose white shalwar
   const hairMat = MAT(0x17120e, 0.8);                // near-black hair / beard
   const shadesMat = new THREE.MeshStandardMaterial({color:0x0a0a0c, roughness:0.18, metalness:0.35}); // glossy black shades
-  const beltMat = MAT(0x131315, 0.5);                // black belt
-  const buckleMat = MAT(0xc7ccd4, 0.3, 0.85);
-  const shoeMat = MAT(0x101114, 0.32, 0.25);         // black formal shoes
+  const shoeMat = MAT(0x6e4a26, 0.75);               // brown leather chappal
 
   function limb(mat,w,len,d,x,y,extra){
     const p=new THREE.Group(); p.position.set(x,y,0); g.add(p);
@@ -1064,25 +1193,24 @@ function makeHero(){
     if(extra) extra(p);
     return p;
   }
-  /* legs — straight white suit trousers with a crease line and black formal shoes (pivot at hips, y=1.02) */
-  const legExtra = p => { box(0.35,0.09,0.37,suitShade,0,-0.94,0,p); box(0.03,0.84,0.012,suitShade,0,-0.48,0.185,p); box(0.3,0.12,0.54,shoeMat,0,-1.0,0.08,p); };
-  const legL = limb(trousers,0.34,1.0,0.36,-0.22,1.02,legExtra);
-  const legR = limb(trousers,0.34,1.0,0.36, 0.22,1.02,legExtra);
-  /* WHITE SUIT jacket — torso, longer tail at the back, dark shirt in the V, lapels, buttons, belt */
-  const torso = box(0.94,1.04,0.5,suit,0,1.33,0,g);
-  box(0.88,0.46,0.05,suit,0,0.74,-0.26,g);             // jacket tail — longer at the back
-  box(0.5,0.13,0.52,suitShade,0,1.88,0,g);            // jacket collar
-  box(0.34,0.6,0.03,shirt,0,1.58,0.255,g);            // dark shirt showing in the V opening
-  const lapL = box(0.17,0.64,0.035,suitShade,-0.21,1.58,0.265,g); lapL.rotation.z= 0.3;   // left lapel
-  const lapR = box(0.17,0.64,0.035,suitShade, 0.21,1.58,0.265,g); lapR.rotation.z=-0.3;   // right lapel
-  box(0.07,0.07,0.03,MAT(0x232428,0.4),0,1.16,0.26,g); // jacket button 1
-  box(0.07,0.07,0.03,MAT(0x232428,0.4),0,1.0,0.26,g);  // jacket button 2
-  box(0.86,0.12,0.46,beltMat,0,0.8,0,g);              // black belt at the waist
-  box(0.13,0.08,0.02,buckleMat,0,0.8,0.24,g);         // belt buckle
-  /* arms — white jacket sleeves with a cuff shade, skin hands (pivot at shoulders, y=1.8) */
-  const armExtra = p => { box(0.3,0.1,0.32,suitShade,0,-0.9,0,p); box(0.24,0.2,0.26,skin,0,-1.02,0,p); };
-  const armL = limb(suit,0.29,0.98,0.31,-0.6,1.8,armExtra);
-  const armR = limb(suit,0.29,0.98,0.31, 0.6,1.8,armExtra);
+  /* legs — loose white shalwar: wide legs, gathered ankle cuff (paincha), brown chappals (pivot at hips, y=1.02) */
+  const legExtra = p => { box(0.47,0.15,0.45,kurtaShade,0,-0.93,0,p); box(0.32,0.07,0.56,shoeMat,0,-1.01,0.07,p); };
+  const legL = limb(trousers,0.46,1.0,0.44,-0.23,1.02,legExtra);
+  const legR = limb(trousers,0.46,1.0,0.44, 0.23,1.02,legExtra);
+  /* KURTA — long cream shirt body down over the hips, flared hem, collar
+     band, front placket with small buttons and a chest pocket */
+  const torso = box(0.92,1.36,0.5,kurta,0,1.18,0,g);
+  box(1.0,0.34,0.56,kurta,0,0.64,0,g);                // flared kurta hem over the shalwar
+  box(0.42,0.13,0.52,kurtaShade,0,1.9,0,g);           // collar band
+  box(0.1,0.62,0.03,kurtaShade,0,1.55,0.26,g);        // front placket
+  box(0.055,0.055,0.02,MAT(0x8a6f3c,0.5),0,1.74,0.275,g); // placket buttons
+  box(0.055,0.055,0.02,MAT(0x8a6f3c,0.5),0,1.58,0.275,g);
+  box(0.055,0.055,0.02,MAT(0x8a6f3c,0.5),0,1.42,0.275,g);
+  box(0.2,0.17,0.02,kurtaShade,-0.25,1.6,0.26,g);     // chest pocket
+  /* arms — kurta sleeves with a shaded cuff, skin hands (pivot at shoulders, y=1.8) */
+  const armExtra = p => { box(0.32,0.12,0.34,kurtaShade,0,-0.9,0,p); box(0.24,0.2,0.26,skin,0,-1.02,0,p); };
+  const armL = limb(kurta,0.3,0.98,0.32,-0.6,1.8,armExtra);
+  const armR = limb(kurta,0.3,0.98,0.32, 0.6,1.8,armExtra);
   /* neck + head */
   cyl(0.13,0.15,0.18,skin,0,1.93,0,g,8);
   sph(0.34,skin,0,2.2,0,g);
@@ -2113,7 +2241,7 @@ function updateSystems(dt){
   const focus = current? current.group.position : hero.position;
   sun.position.set(focus.x+Math.cos(ang)*280, Math.max(18,elev*300), focus.z+110);
   sun.target.position.copy(focus);
-  sun.intensity=0.15+1.45*dayF; hemi.intensity=0.28+0.62*dayF; moonLight.intensity=0.3*(1-dayF);
+  sun.intensity=0.15+1.7*dayF; hemi.intensity=0.30+0.72*dayF; // V8: brighter daylight moonLight.intensity=0.3*(1-dayF);
   /* night lighting: glowing lamps, light pools, and two real lights at the nearest lamps */
   lampGlowMat.emissiveIntensity = dayF<0.25?1.7:0.15;
   poolMat.opacity = nightAmt*0.3;
