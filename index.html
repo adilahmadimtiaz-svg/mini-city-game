@@ -393,8 +393,9 @@ function asphaltTex(horizontal){
     for(let i=0;i<8;i++){ g.beginPath(); let u=Math.random(), v=Math.random(); let [sx,sy]=px(u,v); g.moveTo(sx,sy);
       for(let k=0;k<5;k++){ u+=rand(-0.012,0.012); v+=rand(0.004,0.016); const [nx,ny]=px(u,v); g.lineTo(nx,ny); } g.stroke(); }
     /* edge lines + centre dashes */
-    R(0,0.028,1,0.016,'rgba(240,240,240,0.8)'); R(0,0.956,1,0.016,'rgba(240,240,240,0.8)');
-    for(let u=0.02;u<1;u+=0.125) R(u,0.485,0.062,0.03,'#e8b93a');
+    R(0,0.028,1,0.016,'rgba(240,240,240,0.62)'); R(0,0.956,1,0.016,'rgba(240,240,240,0.62)'); // V9: worn edge lines
+    for(let u=0.02;u<1;u+=0.125) R(u,0.485,0.062,0.03,'rgba(232,185,58,0.78)');
+    for(let i=0;i<70;i++) R(Math.random(),rand(0.478,0.52),0.006,0.006,'rgba(53,56,61,'+(0.25+Math.random()*0.4)+')'); // V9: asphalt showing through the worn centre line
   }, horizontal?26:1, horizontal?1:26);
 }
 const roadTexV = asphaltTex(false);
@@ -493,6 +494,40 @@ function shopfrontTex(awning){
 }
 const shopfrontMats = ['#c23b2e','#2e7dc2','#2ea35a','#d98a29'].map(c=> new THREE.MeshStandardMaterial({map:shopfrontTex(c), roughness:0.7}));
 
+/* ================= V9 — texture / realism pass =================
+   V5 already textured the roads (asphalt + markings) and every
+   building facade; what still read as flat Minecraft colour was the
+   bare concrete (flyover, runway apron, pump forecourt), the
+   supermarket's plain cream walls, the masjid's flat white, and the
+   solid-green park / playfield planes. Two new 256px canvas textures
+   (concrete + warm plaster) and clones of the existing road/grass
+   textures fix those — no new assets, no extra draw calls. */
+function concreteCanvas(g,w,h){
+  g.fillStyle='#b7bbbf'; g.fillRect(0,0,w,h);
+  for(let i=0;i<5200;i++){ g.fillStyle= Math.random()<0.5? 'rgba(0,0,0,'+(Math.random()*0.08)+')' : 'rgba(255,255,255,'+(Math.random()*0.06)+')'; g.fillRect(Math.random()*w,Math.random()*h,2,2); }
+  for(let i=0;i<9;i++){ g.fillStyle='rgba(88,84,70,'+(0.04+Math.random()*0.06)+')'; g.fillRect(Math.random()*w,Math.random()*h,rand(24,70),rand(16,50)); }
+  g.strokeStyle='rgba(0,0,0,0.16)'; g.lineWidth=2;
+  for(let y=0;y<=h;y+=86){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); }
+  g.strokeStyle='rgba(255,255,255,0.10)'; g.lineWidth=1;
+  for(let y=2;y<=h;y+=86){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); }
+}
+const concreteTex = makeTex(256,256,concreteCanvas,2,2);
+function plasterCanvas(g,w,h){
+  g.fillStyle='#efe6d0'; g.fillRect(0,0,w,h);
+  for(let i=0;i<4200;i++){ g.fillStyle= Math.random()<0.5? 'rgba(120,95,60,'+(Math.random()*0.05)+')' : 'rgba(255,255,255,'+(Math.random()*0.07)+')'; g.fillRect(Math.random()*w,Math.random()*h,2,2); }
+  for(let i=0;i<7;i++){ const x=Math.random()*w; const gr=g.createLinearGradient(x,0,x+14,0); gr.addColorStop(0,'rgba(105,90,64,0)'); gr.addColorStop(0.5,'rgba(105,90,64,'+(0.05+Math.random()*0.05)+')'); gr.addColorStop(1,'rgba(105,90,64,0)'); g.fillStyle=gr; g.fillRect(x,0,14,h); }
+  const bg=g.createLinearGradient(0,h*0.8,0,h); bg.addColorStop(0,'rgba(70,58,40,0)'); bg.addColorStop(1,'rgba(70,58,40,0.30)'); g.fillStyle=bg; g.fillRect(0,h*0.8,w,h*0.2);
+}
+const plasterTex = makeTex(256,256,plasterCanvas,1,1);
+function texClone(t,rx,ry){ const c=t.clone(); c.needsUpdate=true; c.repeat.set(rx,ry); return c; }
+const concApronMat    = new THREE.MeshStandardMaterial({map:texClone(concreteTex,4,40), roughness:1});
+const concForeMat     = new THREE.MeshStandardMaterial({map:texClone(concreteTex,3,3), roughness:1});
+const plasterWallMat  = new THREE.MeshStandardMaterial({map:texClone(plasterTex,3,1), roughness:0.92});
+const plasterWhiteMat = new THREE.MeshStandardMaterial({map:texClone(plasterTex,2,1), roughness:0.85});
+const parkGrassMat    = new THREE.MeshStandardMaterial({map:texClone(grassTex,8,8), roughness:1});
+const fieldGrassMat   = new THREE.MeshStandardMaterial({map:texClone(grassTex,5,4), roughness:1});
+const acMat = MAT(0xb9bdc2,0.6,0.35), acDarkMat = MAT(0x2c3036,0.7,0.2); // rooftop AC outdoor units
+
 
 /* ---------- world ground ---------- */
 const colliders = [];
@@ -541,7 +576,7 @@ const runwayTex = makeTex(128,512,(g,w,h)=>{ g.fillStyle='#2e3237'; g.fillRect(0
   g.fillStyle='#fff'; g.fillRect(6,0,4,h); g.fillRect(w-10,0,4,h);
   for(let y=20;y<h;y+=72) g.fillRect(w/2-4,y,8,40);
   for(let i=0;i<6;i++) g.fillRect(14+i*17, 6, 9, 46); },1,3);
-flatPlane(46,500,MAT(0x8f9599,1),212,0,0.03); // apron (under the runway strip)
+flatPlane(46,500,concApronMat,212,0,0.03); // apron (under the runway strip) — V9 concrete texture
 flatPlane(30,500,new THREE.MeshStandardMaterial({map:runwayTex, roughness:0.95}),212,0,0.06);
 const lampGlowMat = new THREE.MeshStandardMaterial({color:0xfff6c9, emissive:0xffdf8a, emissiveIntensity:0.15});
 const runwayLampGeo = new THREE.SphereGeometry(0.55,12,10);
@@ -597,6 +632,10 @@ function landmark(x, z, theta, w, d, hgt, facade, signLines, signBg, signW){
   const g = new THREE.Group(); g.position.set(x,0,z); g.rotation.y=theta; scene.add(g);
   const b = buildingMesh(w,hgt,d,facade); b.position.set(0,hgt/2,0); g.add(b);
   box(w+0.7,0.5,d+0.7,roofMat,0,hgt+0.25,0,g);
+  if(Math.random()<0.85){ const ax=rand(-w/4,w/4), az=rand(-d/4,d/4); // V9: rooftop AC outdoor unit (grey box + dark fan face)
+    box(1.05,0.7,1.05,acMat,ax,hgt+0.85,az,g); box(0.72,0.46,0.06,acDarkMat,ax,hgt+0.85,az-0.55,g); }
+  if(Math.random()<0.4){ const ax=rand(-w/4,w/4), az=rand(-d/4,d/4);
+    box(1.05,0.7,1.05,acMat,ax,hgt+0.85,az,g); box(0.72,0.46,0.06,acDarkMat,ax,hgt+0.85,az-0.55,g); }
   const sg = signBoard(signLines, signW||Math.min(w*0.92,12), signBg||'#20508f');
   sg.position.set(0,hgt-0.9,-d/2-0.14); sg.rotation.y=Math.PI; g.add(sg);
   addCollider(x,z,Math.max(w,d)/2+0.6,Math.max(w,d)/2+0.6,hgt);
@@ -628,7 +667,7 @@ function shopLandmark(x, z, theta, w, d, signLines, signBg){
 })();
 function college(p, lines){ // college block + green playfield in front (east side)
   landmark(p.x,p.z,faceAngle(1,0),24,11,7,pick(houseFacades),lines,'#1e7a46',13);
-  flatPlane(26,20,new THREE.MeshStandardMaterial({color:0x69b257, roughness:1}),p.x+25,p.z,0.05);
+  flatPlane(26,20,fieldGrassMat,p.x+25,p.z,0.05); // V9: grass texture instead of flat green
 }
 college(LM.degree, ['GOVT DEGREE','COLLEGE']);
 college(LM.associate, ['GOVT. ASSOCIATE','COLLEGE']);
@@ -643,7 +682,7 @@ shopLandmark(LM.mazhar.x, LM.mazhar.z, faceAngle(0,-1), 9, 7, ['MAZHAR ELECTRONI
 (function(){ const p=LM.masjid;
   flatPlane(40,40,new THREE.MeshStandardMaterial({map:walkTex, roughness:1}),p.x,p.z,0.05);
   const g = new THREE.Group(); g.position.set(p.x,0,p.z-2); scene.add(g);
-  const white = MAT(0xf4f1e6,0.85), green = MAT(0x1e7a46,0.6), gold = MAT(0xd9a441,0.35,0.7);
+  const white = plasterWhiteMat, green = MAT(0x1e7a46,0.6), gold = MAT(0xd9a441,0.35,0.7); // V9: plaster texture instead of flat white
   box(16,5.5,11,white,0,2.75,0,g);
   box(16.6,0.6,11.6,green,0,5.75,0,g);
   const dome = sph(3.1,green,0,6.15,0,g); dome.scale.y=0.82;
@@ -684,7 +723,7 @@ function stall(x,z,rotY){ // PERF: baked into the merged vertex-colour mesh (was
 /* QPR SUPERMARKET — the enterable shop: glass front, big green sign, shelves inside */
 (function buildShop(){
   const g = new THREE.Group(); g.position.set(shopPos.x,0,shopPos.z); scene.add(g);
-  box(34,10,24,MAT(0xf3e3c2,0.9),0,5,0,g);
+  box(34,10,24,plasterWallMat,0,5,0,g); // V9: plaster texture instead of flat cream
   box(35,1.1,25,MAT(0x1e7a46,1),0,10.5,0,g);
   box(30,5.6,0.3,glassFrontMat,0,3.6,-12.12,g);
   box(4.6,6,0.42,MAT(0x37474f,1),0,3,-12.16,g);
@@ -694,6 +733,8 @@ function stall(x,z,rotY){ // PERF: baked into the merged vertex-colour mesh (was
   const awn = new THREE.Mesh(new THREE.BoxGeometry(26,0.18,3.4), shopfrontMats[2]);
   awn.position.set(0,6.6,-13.6); awn.rotation.x=0.32; awn.castShadow=true; g.add(awn);
   cyl(1.1,1.1,1.5,tankMat,10,11.8,-6,g,12);
+  box(1.1,0.75,1.1,acMat,-8,11.42,-5,g); box(0.75,0.5,0.06,acDarkMat,-8,11.42,-5.58,g); // V9: rooftop AC units
+  box(1.1,0.75,1.1,acMat,-11,11.42,4,g); box(0.75,0.5,0.06,acDarkMat,-11,11.42,3.42,g);
   addCollider(shopPos.x,shopPos.z,17,12,10);
 })();
 
@@ -727,6 +768,8 @@ for(const cx of cellCenters) for(const cz of cellCenters){
       vcCyl(0.85,0.85,1.25,10, 0x17181a, _m4(bx+rand(-w/4,w/4),hgt+1.07,bz+rand(-d/4,d/4)));
     }
     if(Math.random()<0.3){ const sw=rand(1.6,2.4), sd=rand(1.6,2.4); vcBox(sw,1.1,sd, 0x4a4f55, _m4(bx+rand(-w/4,w/4),hgt+0.95,bz+rand(-d/4,d/4))); } // stair block / roof box
+    if(Math.random()<0.3){ const ax=bx+rand(-w/4,w/4), az=bz+rand(-d/4,d/4); // V9: rooftop AC outdoor unit
+      vcBox(0.95,0.62,0.95, 0xb9bdc2, _m4(ax,hgt+0.76,az)); vcBox(0.68,0.42,0.06, 0x2c3036, _m4(ax,hgt+0.76,az+0.5)); }
     addCollider(bx,bz,w/2,d/2,hgt);
   }
 }
@@ -758,7 +801,7 @@ vcFlush(true);
 /* QPR Park */
 (function buildPark(){
   const px=-30, pz=-30;
-  flatPlane(48,48,new THREE.MeshStandardMaterial({color:0x6db35e, roughness:1}),px,pz,0.05);
+  flatPlane(48,48,parkGrassMat,px,pz,0.05); // V9: grass texture instead of flat green
   flatPlane(6,48,walkMat,px,pz,0.065); flatPlane(48,6,walkMat,px,pz,0.065);
   cyl(6.5,7,1,MAT(0xb8bcc0,1),px,0.5,pz,scene,20);
   const water = cyl(5.6,5.6,0.5,new THREE.MeshStandardMaterial({color:0x3f9fd8, roughness:0.15, metalness:0.2}),px,1,pz,scene,20);
@@ -778,7 +821,7 @@ vcFlush(true);
 
 /* trees (two types) + street lights with night light-pools */
 const trunkMat = MAT(0x7a4a22,1), leafMat = MAT(0x3e7d33,1), leafMat2 = MAT(0x4c9440,1), pineMat = MAT(0x2c5e2e,1);
-const trunkGeo = new THREE.CylinderGeometry(0.32,0.45,2.6,7), leafGeo = new THREE.SphereGeometry(2.1,10,8), leafGeo2 = new THREE.SphereGeometry(1.5,10,8);
+const trunkGeo = new THREE.CylinderGeometry(0.32,0.45,2.6,7), leafGeo = new THREE.SphereGeometry(2.1,10,8), leafGeo2 = new THREE.SphereGeometry(1.5,10,8), leafGeo3 = new THREE.IcosahedronGeometry(1.25,1);
 const pineGeo = new THREE.ConeGeometry(1.9,4.6,9), pineGeo2 = new THREE.ConeGeometry(1.35,3.4,9);
 function tree(x,z,s=1){ // PERF: baked into the merged vertex-colour mesh (was 3 meshes per tree)
   vcPush(trunkGeo, 0x7a4a22, _m4(x,1.3*s,z, 0,0,0, s));
@@ -788,6 +831,7 @@ function tree(x,z,s=1){ // PERF: baked into the merged vertex-colour mesh (was 3
   } else { // leafy
     vcPush(leafGeo, Math.random()<0.5?0x3e7d33:0x4c9440, _m4(x,4.1*s,z, 0,0,0, s));
     vcPush(leafGeo2, 0x3e7d33, _m4(x+0.9*s,5.2*s,z+0.4*s, 0,0,0, s));
+    vcPush(leafGeo3, Math.random()<0.5?0x5da24e:0x2f6b2a, _m4(x-1.0*s,4.8*s,z-0.6*s, 0,0,0, s)); // V9: third, faceted puff — breaks the lollipop silhouette
   }
 }
 function nearRoad(v){ return ROAD_POS.some(r=>Math.abs(v-r)<11); }
@@ -975,7 +1019,9 @@ billboard(-238,80,Math.PI/2,adAir) || billboard(-238,-40,Math.PI/2,adAir);
    and traffic pass freely underneath — only pillar feet and the ramp
    bases collide. */
 const concMat = MAT(0x9aa0a3, 0.95), concDark = MAT(0x6f757a, 0.95);
-const asphaltMat = MAT(0x33373c, 0.97);
+concMat.map = texClone(concreteTex,2,2); concDark.map = texClone(concreteTex,2,2); // V9: real concrete, not flat grey
+const asphaltMat  = new THREE.MeshStandardMaterial({map:texClone(roadTexH,11,1), roughness:0.97}); // V9: deck gets the real road texture
+const rampRoadMat = new THREE.MeshStandardMaterial({map:texClone(roadTexH,2,1), roughness:0.97});
 function urduSignTex(text, bg, fg){
   return makeTex(512,128,(g,w,h)=>{ g.fillStyle=bg; g.fillRect(0,0,w,h);
     g.strokeStyle='rgba(255,255,255,0.85)'; g.lineWidth=5; g.strokeRect(7,7,w-14,h-14);
@@ -1000,7 +1046,7 @@ function urduSignTex(text, bg, fg){
   for(const s of [1,-1]){                                       // ramps down to Khanewal Road
     const rg = new THREE.Group(); rg.position.set(s*88.5,3.9,0); rg.rotation.z = -s*0.274; g.add(rg);
     box(29,0.6,10.5, concMat, 0,0,0, rg);
-    box(29,0.1,8.4, asphaltMat, 0,0.36,0, rg);
+    box(29,0.1,8.4, rampRoadMat, 0,0.36,0, rg);
     box(29,0.7,0.35, concMat, 0,0.6,5.05, rg);
     box(29,0.7,0.35, concMat, 0,0.6,-5.05, rg);
   }
@@ -1016,7 +1062,7 @@ function urduSignTex(text, bg, fg){
   const px=-15, pz=40; // empty plot in the house-free cell west of the main north-south road
   const g = new THREE.Group(); g.position.set(px,0,pz); g.rotation.y=-Math.PI/2; scene.add(g); // front (-Z) faces the road (+X)
   const green = MAT(0x0a7a3d,0.6), white = MAT(0xf4f6f4,0.55), dark = MAT(0x22252a,0.6);
-  box(14,0.18,13, MAT(0xb9bdc2,1), 0,0.09,0, g);                // forecourt slab
+  box(14,0.18,13, concForeMat, 0,0.09,0, g);                // forecourt slab — V9 concrete texture
   for(const cx of [-4.2,4.2]) for(const cz of [-3,3]) cyl(0.17,0.17,4.6, white, cx,2.3,cz, g, 8);
   box(11.5,0.45,8.6, green, 0,4.85,0, g);                       // canopy slab (green)
   box(11.7,0.22,8.8, white, 0,4.55,0, g);                       // canopy white band
