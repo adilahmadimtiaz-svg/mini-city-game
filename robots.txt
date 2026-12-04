@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://adilahmadimtiaz-svg.github.io/mini-city-game/sitemap.xml
