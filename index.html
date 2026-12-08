@@ -151,7 +151,7 @@ window.GameAds=(function(){
 <p style="margin:4px 0;">Also available on APKPure: <a href="https://apkpure.com/p/io.github.adilahmadimtiaz_svg.twa" style="color:#7CFC9A;" rel="noopener">MINI QPR on APKPure — free APK download</a>.</p>
 <p style="margin:8px 0 4px;">Learn more: <a href="about.html" style="color:#ffd94d;">About</a> &middot; <a href="how-to-play.html" style="color:#ffd94d;">How to Play</a> &middot; <a href="missions.html" style="color:#ffd94d;">Missions</a> &middot; <a href="faq.html" style="color:#ffd94d;">FAQ</a> &middot; <a href="privacy-policy.html" style="color:#ffd94d;">Privacy Policy</a> &middot; <a href="disclaimer.html" style="color:#ffd94d;">Disclaimer</a> &middot; <a href="terms-and-conditions.html" style="color:#ffd94d;">Terms &amp; Conditions</a> &middot; <a href="contact.html" style="color:#ffd94d;">Contact</a></p>
 <h2 style="font-size:15px;margin:10px 0 4px;">Exploring the town: how the open world works</h2>
-<p style="margin:4px 0;">MINI QPR drops you into a living version of Qadirpur Rawan to explore in any order and at any pace — the whole town is open from the first minute. Walk the mohalla streets on foot, or take any parked car, motorbike or auto rickshaw and drive it anywhere. Traffic flows along Khanewal Road beneath its concrete flyover, and the small sights of a real Punjabi town are all around you: Urdu shop signboards, power poles with sagging wires, green dumpsters, the green-and-white QPR petrol pump, cows resting by the roadside and birds crossing the sky.</p>
+<p style="margin:4px 0;">MINI QPR drops you into a living version of Qadirpur Rawan to explore in any order and at any pace — the whole town is open from the first minute. Walk the mohalla streets on foot, or take any parked car, motorbike or auto rickshaw and drive it anywhere. Traffic flows along Khanewal Road beneath its concrete flyover — or you can climb the ramps and drive straight over the top of it, and the small sights of a real Punjabi town are all around you: Urdu shop signboards, power poles with sagging wires, green dumpsters, the green-and-white QPR petrol pump, cows resting by the roadside and birds crossing the sky.</p>
 <p style="margin:4px 0;">The town runs on a simple economy and a simple set of rules. You start with cash, earn more by completing missions, and spend it at the QPR Supermarket, where $20 restores your health and $10 buys pistol ammo. Trouble has consequences: steal a vehicle in front of a crowd or start a fight and the stars of your police wanted level appear, and the police come looking for you. A full day-and-night cycle keeps the town changing — headlights and street lamps take over after dark — while the minimap and mission panel always show where you are and what to do next.</p>
 <h2 style="font-size:15px;margin:10px 0 4px;">Six missions, one tour of Qadirpur Rawan</h2>
 <p style="margin:4px 0;">The mission chain works as a guided tour of the real town. It begins with a first drive along Khanewal Road to the Passport Office, continues with a pizza run to Pizza Click in the south-east bazaar and a trip into the stalls of the Sabzi Mandi, then turns urgent with a dash to Zaheer Hospital. After that you drop students at the Govt Degree College playfield in the west, and the tour ends quietly on the open ground in front of the Jamia Masjid Muhammadia Salfia. Together the six missions pay $700, and each one has its own detailed guide on this website.</p>
@@ -732,19 +732,25 @@ function stall(x,z,rotY){ // PERF: baked into the merged vertex-colour mesh (was
 /* QPR SUPERMARKET — the enterable shop: glass front, big green sign, shelves inside */
 (function buildShop(){
   const g = new THREE.Group(); g.position.set(shopPos.x,0,shopPos.z); scene.add(g);
-  box(34,10,24,plasterWallMat,0,5,0,g); // V9: plaster texture instead of flat cream
-  box(35,1.1,25,MAT(0x1e7a46,1),0,10.5,0,g);
-  box(30,5.6,0.3,glassFrontMat,0,3.6,-12.12,g);
-  box(4.6,6,0.42,MAT(0x37474f,1),0,3,-12.16,g);
-  box(7,4.6,0.3,glassFrontMat,-9.5,4.6,-12.12,g);
-  box(7,4.6,0.3,glassFrontMat,9.5,4.6,-12.12,g);
-  const sg = signBoard(['QPR SUPERMARKET'],17,'#1e7a46'); sg.position.set(0,8.7,-12.25); sg.rotation.y=Math.PI; g.add(sg);
+  /* V10: single-storey (6.2 m) — the shop stands right on the Khanewal
+     Road centre line, and at its old 10 m height the flyover deck
+     (8.05 m) sliced through it and blocked the drive. Now the deck
+     passes cleanly over the roof; roof furniture moved to the two
+     corners that stick out beyond the deck. Interior is a separate
+     space (SHOP_IN) and is unchanged. */
+  box(34,6.2,24,plasterWallMat,0,3.1,0,g); // V9: plaster texture instead of flat cream
+  box(35,0.6,25,MAT(0x1e7a46,1),0,6.4,0,g);
+  box(30,4.8,0.3,glassFrontMat,0,2.9,-12.12,g);
+  box(4.6,5.2,0.42,MAT(0x37474f,1),0,2.6,-12.16,g);
+  box(7,4.6,0.3,glassFrontMat,-9.5,2.9,-12.12,g);
+  box(7,4.6,0.3,glassFrontMat,9.5,2.9,-12.12,g);
+  const sg = signBoard(['QPR SUPERMARKET'],17,'#1e7a46'); sg.position.set(0,5.8,-12.25); sg.rotation.y=Math.PI; g.add(sg);
   const awn = new THREE.Mesh(new THREE.BoxGeometry(26,0.18,3.4), shopfrontMats[2]);
-  awn.position.set(0,6.6,-13.6); awn.rotation.x=0.32; awn.castShadow=true; g.add(awn);
-  cyl(1.1,1.1,1.5,tankMat,10,11.8,-6,g,12);
-  box(1.1,0.75,1.1,acMat,-8,11.42,-5,g); box(0.75,0.5,0.06,acDarkMat,-8,11.42,-5.58,g); // V9: rooftop AC units
-  box(1.1,0.75,1.1,acMat,-11,11.42,4,g); box(0.75,0.5,0.06,acDarkMat,-11,11.42,3.42,g);
-  addCollider(shopPos.x,shopPos.z,17,12,10);
+  awn.position.set(0,5.45,-13.6); awn.rotation.x=0.32; awn.castShadow=true; g.add(awn);
+  cyl(1.1,1.1,1.5,tankMat,16,7.45,11,g,12);
+  box(1.1,0.75,1.1,acMat,-16,7.05,-11,g); box(0.75,0.5,0.06,acDarkMat,-16,7.05,-11.58,g); // V9: rooftop AC units
+  box(1.1,0.75,1.1,acMat,-13,7.05,-11,g); box(0.75,0.5,0.06,acDarkMat,-13,7.05,-11.58,g);
+  addCollider(shopPos.x,shopPos.z,17,12,6.9);
 })();
 
 /* ---- dense mohalla houses fill the remaining blocks ---- */
@@ -1025,8 +1031,9 @@ billboard(-238,80,Math.PI/2,adAir) || billboard(-238,-40,Math.PI/2,adAir);
    green dumpsters, and a second row of power poles with sagging wires
    along the east-west main road. Static parts reuse the merged-mesh
    bakers where possible; the flyover deck has NO collider, so the hero
-   and traffic pass freely underneath — only pillar feet and the ramp
-   bases collide. */
+   and traffic pass freely underneath — only pillar feet collide.
+   (V10: the ramps are open — hero and vehicles climb them and drive
+   the deck; see flyoverHeightAt.) */
 const concMat = MAT(0x9aa0a3, 0.95), concDark = MAT(0x6f757a, 0.95);
 concMat.map = texClone(concreteTex,2,2); concDark.map = texClone(concreteTex,2,2); // V9: real concrete, not flat grey
 const asphaltMat  = new THREE.MeshStandardMaterial({map:texClone(roadTexH,11,1), roughness:0.97}); // V9: deck gets the real road texture
@@ -1062,9 +1069,23 @@ function urduSignTex(text, bg, fg){
   g.updateMatrixWorld(true);
   const v = new THREE.Vector3();
   for(const p of pillarPts){ p.getWorldPosition(v); addCollider(v.x, v.z, 0.9, 0.9, 7.2); }
-  addCollider(70.7,-70.7, 3.4,3.4, 1.6);                        // ramp bases (AABB approx of the 45° ramps)
-  addCollider(-70.7,70.7, 3.4,3.4, 1.6);
+  /* V10: no ramp-base colliders any more — the ramps are the way ON. */
 })();
+
+/* ---- V10: flyover surface height (deck + ramps are drivable) ----
+   Local frame of the 45°-rotated flyover group: lx runs along the deck,
+   lz across it. Returns the road-surface height at a world point, or -1
+   outside the corridor. Callers only snap UP to this height when it is
+   within step reach of their current height, so the hero, vehicles and
+   traffic still pass freely UNDER the deck at ground level. */
+function flyoverLocal(x,z){ const c=Math.SQRT1_2; return {lx:(x-z)*c, lz:(x+z)*c}; }
+function flyoverHeightAt(x,z){
+  const p=flyoverLocal(x,z), ax=Math.abs(p.lx);
+  if(Math.abs(p.lz)>4.4 || ax>103.5) return -1;
+  if(ax<=75) return 8.05;                                       // deck road surface
+  return 8.05*(103.5-ax)/28.5;                                  // ramps, ~16° slope
+}
+function flyExitBlocked(x,z,y){ return y>1.2 && flyoverHeightAt(x,z)<0; } // deck/ramp edge barriers
 
 /* ---- PSO-style petrol pump (green & white), west side of the main road ---- */
 (function petrolPump(){
@@ -1977,7 +1998,7 @@ function interact(){
     if((v.type==='plane'||v.type==='heli') && v.group.position.y>2.5){ toast('You cannot get out in the air! Land first.'); return; }
     current=null; hero.visible=true; SFX.door();
     if(v.type==='boat'){ hero.position.set(-282,0,v.group.position.z); }
-    else { const ex=v.group.position.x+Math.cos(v.heading)*3.4, ez=v.group.position.z-Math.sin(v.heading)*3.4; const sp=freeSpot(ex,ez); hero.position.set(sp.x,0,sp.z); }
+    else { const ex=v.group.position.x+Math.cos(v.heading)*3.4, ez=v.group.position.z-Math.sin(v.heading)*3.4; const sp=freeSpot(ex,ez); const fh=flyoverHeightAt(sp.x,sp.z); hero.position.set(sp.x, (v.group.position.y>2 && fh>=0)? fh:0, sp.z); } // V10: step out ON the deck when the car is up there
     heroHeading=v.heading; v.speed=0; updateHUD(); return;
   }
   const tc=nearestTrafficCar();
@@ -2101,7 +2122,7 @@ function updateHero(dt){
   /* Safety net: if the hero ever ends up inside a building collider (bad
      spawn, physics shove), slide him out to the nearest free spot instead
      of leaving him frozen there forever. */
-  if(!insideShop && hitsBuilding(hero.position.x, hero.position.z, 0, 0.55)){
+  if(!insideShop && hitsBuilding(hero.position.x, hero.position.z, hero.position.y, 0.55)){
     const sp=freeSpot(hero.position.x, hero.position.z); hero.position.x=sp.x; hero.position.z=sp.z;
   }
   let mx=0, mz=0;
@@ -2118,14 +2139,21 @@ function updateHero(dt){
     let nx=hero.position.x+mx*step, nz=hero.position.z+mz*step;
     if(insideShop){ hero.position.x=clamp(nx,lim.x0,lim.x1); hero.position.z=clamp(nz,lim.z0,lim.z1); }
     else {
-      if(!hitsBuilding(nx,hero.position.z,0,0.55)) hero.position.x=nx;
-      if(!hitsBuilding(hero.position.x,nz,0,0.55)) hero.position.z=nz;
+      if(!hitsBuilding(nx,hero.position.z,hero.position.y,0.55) && !flyExitBlocked(nx,hero.position.z,hero.position.y)) hero.position.x=nx;
+      if(!hitsBuilding(hero.position.x,nz,hero.position.y,0.55) && !flyExitBlocked(hero.position.x,nz,hero.position.y)) hero.position.z=nz;
       const onPier = Math.abs(hero.position.z-42)<3.6;
       hero.position.x=clamp(hero.position.x, onPier?-284:-250, 246);
       hero.position.z=clamp(hero.position.z,-246,246);
     }
     walkPhase += dt*runningSpd*1.6;
   } else walkPhase *= Math.pow(0.001,dt);
+  /* V10: stand on the flyover when on its ramps/deck (never snap up from
+     underneath — the height must be within step reach). */
+  if(!insideShop){
+    const fh=flyoverHeightAt(hero.position.x, hero.position.z);
+    if(fh>=0 && fh<=hero.position.y+1.3) hero.position.y=fh;
+    else if(fh<0 && hero.position.y>0) hero.position.y=0;
+  }
   const u=hero.userData, s=Math.sin(walkPhase)*0.6*(len>0.1?1:0);
   u.legL.rotation.x=s; u.legR.rotation.x=-s; u.armL.rotation.x=-s*0.85; u.armR.rotation.x=s*0.85;
   if(punchAnim>0){ punchAnim-=dt; const pr=1-Math.max(0,punchAnim)/0.26; u.armR.rotation.x=-Math.sin(pr*Math.PI)*2.2; }
@@ -2158,10 +2186,26 @@ function updateCarLike(v, dt, isBike){
   const drag = isBike?0.12:0.18; v.speed-=v.speed*drag*dt;
   v.speed=clamp(v.speed,-14,v.maxSpeed);
   if(Math.abs(v.speed)>0.15) v.heading += steer*dt*1.55*clamp(v.speed/16,-1,1);
+  const ox=g.position.x, oz=g.position.z;
   const nx=clamp(g.position.x+Math.sin(v.heading)*v.speed*dt,-246,246), nz=clamp(g.position.z+Math.cos(v.heading)*v.speed*dt,-248,248);
   vehicleCommonMove(v,nx,nz,dt);
-  g.position.y=0; g.rotation.y=v.heading;
+  /* V10: climb the flyover ramps and drive the deck. The snap only
+     engages within step reach, so driving UNDER the deck stays at 0;
+     leaving the corridor sideways while elevated hits the barrier. */
+  const fh=flyoverHeightAt(g.position.x, g.position.z);
+  if(fh>=0 && fh<=g.position.y+1.3) g.position.y=fh;
+  else if(fh<0 && g.position.y>1.2){ g.position.x=ox; g.position.z=oz; v.speed*=0.4; }
+  else if(fh<0) g.position.y=0;
+  g.rotation.y=v.heading;
   g.rotation.z = isBike? lerp(g.rotation.z, steer*0.34*clamp(Math.abs(v.speed)/v.maxSpeed,0,1), 0.12) : 0;
+  g.rotation.x=0;
+  if(fh>=0 && g.position.y>0.05 && g.position.y<7.9){           // pitch the body on the ramps
+    const fl=flyoverLocal(g.position.x, g.position.z), fax=Math.abs(fl.lx);
+    if(fax>75 && fax<103.5){
+      const grade=-Math.sign(fl.lx)*0.2825*0.7071*(Math.sin(v.heading)-Math.cos(v.heading));
+      g.rotateX(-Math.atan(grade));
+    }
+  }
   if(g.userData.wheels) g.userData.wheels.forEach(w=>w.rotation.x+=v.speed*dt/0.42);
   checkPedHit(v);
 }
